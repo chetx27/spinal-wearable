@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>SpineSense — Posture lab</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="SpineSense home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><strong>spine<span>sense</span></strong><small>POSTURE LAB</small></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-page="live" aria-label="Live monitor"><span class="nav-icon">◉</span><span>Live monitor</span><span class="nav-arrow">↗</span></button>
+          <button class="nav-item" data-page="calibration" aria-label="Calibration"><span class="nav-icon">◎</span><span>Calibration</span></button>
+          <button class="nav-item" data-page="sessions" aria-label="Sessions and results"><span class="nav-icon">▤</span><span>Sessions &amp; results</span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="protocol-card">
+          <div class="protocol-top"><span class="protocol-dot"></span> PROTOCOL ACTIVE</div>
+          <strong>Personal baseline</strong>
+          <p>Excess angle &gt; 15° for 15 continuous seconds</p>
+          <div class="protocol-rule"></div>
+          <div class="protocol-foot"><span>CALIBRATION</span><b id="sidebarBaseline">Not set</b></div>
+        </div>
+        <div class="sidebar-footer">
+          <span class="avatar">SS</span>
+          <span><strong>SpineSense Lab</strong><small>Local workspace</small></span>
+          <span class="more">···</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><b>/</b><strong id="breadcrumbPage">Live monitor</strong></div>
+          <div class="topbar-actions">
+            <label class="subject-picker"><span>SUBJECT</span><input id="subjectId" value="S-014" aria-label="Subject ID" maxlength="24"></label>
+            <span class="top-divider"></span>
+            <span class="stream-status"><i id="streamDot"></i><span id="streamStatus">Demo paused</span></span>
+            <button class="icon-button" id="helpButton" aria-label="About this dashboard">?</button>
+          </div>
+        </header>
+        <div class="preview-toolbar">
+          <span class="preview-label">PREVIEW SIZE</span>
+          <div class="preview-control" role="group" aria-label="Dashboard preview size">
+            <button class="preview-option active" data-preview="desktop" aria-pressed="true"><span aria-hidden="true">▰</span> Desktop</button>
+            <button class="preview-option" data-preview="phone" aria-pressed="false"><span aria-hidden="true">▯</span> Phone</button>
+          </div>
+        </div>
+
+        <section class="page active" id="page-live">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow"><span class="live-pulse"></span> LIVE SESSION <span class="eyebrow-separator">/</span> <span id="sessionClock">READY</span></div>
+              <h1>Posture, in context.</h1>
+              <p class="page-intro">Two back sensors help spot a slouch without mistaking a hip bend.</p>
+            </div>
+            <div class="heading-actions">
+              <button class="button button-quiet" id="demoButton"><span class="button-play">▶</span> Start demo</button>
+              <button class="button button-dark" id="recordButton" disabled><span class="record-dot"></span> Start recording</button>
+            </div>
+          </div>
+
+          <div class="relax-controls panel" id="relaxControls">
+            <div class="relax-copy">
+              <strong>Need a break?</strong>
+              <p>Pause tracking and alerts while you sit or relax however you like.</p>
+            </div>
+            <label class="relax-duration" for="restDuration">
+              <span>Remind me after</span>
+              <input id="restDuration" type="range" min="0" max="60" step="5" value="15" aria-label="Break reminder from zero to sixty minutes">
+              <output id="restDurationValue" for="restDuration">15 minutes</output>
+              <small>0 = no reminder · maximum 1 hour</small>
+            </label>
+            <button class="button button-rest" id="restButton" disabled><span aria-hidden="true">Ⅱ</span> Take a break</button>
+          </div>
+
+          <div class="demo-banner" id="demoBanner">
+            <span class="demo-icon">i</span>
+            <span><strong>Demo data.</strong> Example readings, not live sensor measurements.</span>
+            <button id="dismissBanner" aria-label="Dismiss preview notice">×</button>
+          </div>
+          <div class="rest-banner" id="restBanner" role="status" aria-live="polite" hidden>
+            <span class="rest-icon" aria-hidden="true">Ⅱ</span>
+            <div><strong id="restTitle">Break in progress</strong><span id="restMessage">Tracking and alerts are paused. Reminder in</span><b id="restCountdown">15:00</b></div>
+            <button id="endRestButton">Resume monitoring</button>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-label">UPPER BACK <span class="sensor-chip">T4</span></div>
+              <div class="metric-value"><span id="thetaT">—</span><small>°</small></div>
+              <div class="metric-note"><span class="metric-swatch swatch-blue"></span> Upper sensor angle</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">LOWER BACK <span class="sensor-chip">L3</span></div>
+              <div class="metric-value"><span id="thetaL">—</span><small>°</small></div>
+              <div class="metric-note"><span class="metric-swatch swatch-green"></span> Lower sensor angle</div>
+            </article>
+            <article class="metric-card metric-highlight">
+              <div class="metric-label">ANGLE DIFFERENCE <span class="metric-help" title="How far apart the two sensor angles are">i</span></div>
+              <div class="metric-value"><span id="deltaValue">—</span><small>°</small></div>
+              <div class="metric-note"><span id="deltaNote">Waiting for signal</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">YOUR BASELINE <span class="metric-help" title="Your usual angle, set during calibration">i</span></div>
+              <div class="metric-value"><span id="baselineValue">—</span><small>°</small></div>
+              <div class="metric-note"><span class="metric-swatch swatch-gray"></span> Your usual angle</div>
+            </article>
+            <article class="metric-card gate-card">
+              <div class="metric-label">SLOUCH TIMER <span class="metric-help" title="How long the angle difference stays high">i</span></div>
+              <div class="gate-reading"><span id="gateValue">00</span><small>s</small><span class="gate-of">/ 15s</span></div>
+              <div class="gate-track"><span id="gateProgress"></span></div>
+              <div class="metric-note" id="gateNote">Needs 15° excess</div>
+            </article>
+          </div>
+
+          <div class="monitor-grid">
+            <article class="panel spine-panel">
+              <div class="panel-heading">
+                <div><div class="section-kicker">BODY VIEW <span class="sensor-live"><i></i> SIMULATED</span></div><h2>Spinal alignment</h2></div>
+                <button class="text-button" id="uprightButton" aria-pressed="true">Hide neutral reference</button>
+              </div>
+              <div class="spine-wrap">
+                <div class="spine-legend"><span><i class="legend-dot t4-dot"></i>T4 thoracic</span><span><i class="legend-dot l3-dot"></i>L3 lumbar</span></div>
+                <svg class="spine-svg" viewBox="0 0 480 340" role="img" aria-label="Illustration of the thoracic and lumbar spine angles">
+                  <defs>
+                    <linearGradient id="spineGlow" x1="0" x2="1"><stop offset="0" stop-color="#b5d8cc"/><stop offset="1" stop-color="#4f9a80"/></linearGradient>
+                    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+                  </defs>
+                  <path class="body-silhouette" d="M197 21 C166 28 143 50 131 79 C116 113 128 146 139 172 C146 190 139 207 126 222 C108 243 97 269 101 314 L379 314 C383 270 372 243 354 222 C341 207 334 190 341 172 C352 146 364 113 349 79 C337 50 314 28 283 21 C258 39 222 39 197 21Z"/>
+                  <path class="upright-guide" d="M240 48 C240 103 240 147 240 190 C240 235 240 271 240 300"/>
+                  <path id="spineGlowPath" class="spine-glow" d="M240 48 C240 103 240 147 240 190 C240 235 240 271 240 300"/>
+                  <path id="spinePath" class="spine-line" d="M240 48 C240 103 240 147 240 190 C240 235 240 271 240 300"/>
+                  <g id="vertebrae" aria-hidden="true"></g>
+                  <g id="sensorT4" class="sensor-marker"><circle r="10"/><circle class="sensor-center" r="3"/><text x="15" y="4">T4</text></g>
+                  <g id="sensorL3" class="sensor-marker lumbar-marker"><circle r="10"/><circle class="sensor-center" r="3"/><text x="15" y="4">L3</text></g>
+                </svg>
+                <div class="spine-scale"><span>NEUTRAL</span><div><i></i><i></i><i></i></div><span>DEVIATION</span></div>
+              </div>
+              <div class="spine-footnote"><span class="footnote-mark">↗</span> Both sensors moving together? The differential stays calm.</div>
+            </article>
+
+            <article class="panel verdict-panel">
+              <div class="section-kicker">POSTURE STATE</div>
+              <div class="verdict-icon" id="verdictIcon"><span>✓</span></div>
+              <div class="verdict-label" id="verdictLabel">Awaiting signal</div>
+              <p class="verdict-copy" id="verdictCopy">Start the demo to see how your alert threshold responds.</p>
+              <div class="verdict-rule"></div>
+              <div class="threshold-row"><span>Change needed</span><strong>15°</strong></div>
+              <div class="threshold-row"><span>Time before alert</span><strong>15 sec</strong></div>
+              <div class="threshold-row"><span>Current excess</span><strong id="excessValue">—</strong></div>
+              <div class="verdict-callout"><span>✦</span><p><strong>Why two sensors?</strong> A hip hinge tilts both together. Δθ helps distinguish trunk slouch from a full-body bend.</p></div>
+            </article>
+          </div>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading chart-heading">
+              <div><div class="section-kicker">SIGNAL TRACE <span class="chart-live"><i></i><span id="chartSource">DEMO STREAM OFF</span></span></div><h2>Angle over time</h2></div>
+              <div class="chart-legend"><span><i class="legend-line line-t4"></i>Thoracic</span><span><i class="legend-line line-l3"></i>Lumbar</span><span><i class="legend-line line-delta"></i>Δθ</span><span><i class="legend-dash"></i>Threshold</span></div>
+            </div>
+            <div class="chart-stage">
+              <div class="chart-y-labels"><span>60°</span><span>45°</span><span>30°</span><span>15°</span><span>0°</span></div>
+              <div class="chart-canvas-wrap"><canvas id="angleChart" aria-label="Live line chart of thoracic, lumbar, differential and threshold angles"></canvas><div class="chart-empty" id="chartEmpty"><span>◌</span><strong>Ready when you are</strong><small>Start the demo to see angle changes.</small></div><div class="chart-x-labels"><span>−60s</span><span>−45s</span><span>−30s</span><span>−15s</span><span>NOW</span></div></div>
+            </div>
+            <div class="chart-footer"><span><i class="chart-footer-dot"></i> Personal threshold = Δθ₀ + 15°</span><span id="sampleRate">No samples yet</span></div>
+          </article>
+
+          <div class="bottom-grid">
+            <article class="panel activity-panel">
+              <div class="panel-heading compact-heading"><div><div class="section-kicker">EXPERIMENT CONTEXT</div><h2>Activity label</h2></div><span class="label-status" id="labelStatus">NOT MARKED</span></div>
+              <p class="panel-description">Mark what the participant is doing. Labels travel with recorded samples for later analysis.</p>
+              <div class="activity-buttons" role="group" aria-label="Mark current activity">
+                <button data-label="upright"><i class="activity-symbol upright-symbol"></i>Upright</button>
+                <button data-label="slouch"><i class="activity-symbol slouch-symbol"></i>Slouch</button>
+                <button data-label="hinge"><i class="activity-symbol hinge-symbol"></i>Hip hinge</button>
+                <button data-label="reach"><i class="activity-symbol reach-symbol"></i>Reach</button>
+                <button data-label="walk"><i class="activity-symbol walk-symbol"></i>Walk</button>
+              </div>
+            </article>
+            <article class="panel device-panel">
+              <div class="panel-heading compact-heading"><div><div class="section-kicker">DEVICE CHECK</div><h2>Sensor link</h2></div><span class="device-badge" id="deviceBadge">SIMULATOR</span></div>
+              <div class="device-readings">
+                <div><span class="device-reading-icon">⌁</span><span><small>Transport</small><strong id="transportValue">Not connected</strong></span></div>
+                <div><span class="device-reading-icon">◈</span><span><small>Sample stream</small><strong id="deviceRate">—</strong></span></div>
+                <div><span class="device-reading-icon">⌁</span><span><small>Battery / packet loss</small><strong class="device-unavailable">Not provided by demo</strong></span></div>
+              </div>
+              <button class="device-link" id="deviceInfoButton">About connecting real hardware <span>↗</span></button>
+            </article>
+          </div>
+
+          <article class="panel event-panel">
+            <div class="panel-heading compact-heading"><div><div class="section-kicker">SESSION MARKERS</div><h2>Experiment timeline</h2></div><button class="text-button" id="clearEvents">Clear markers</button></div>
+            <div class="timeline-track" id="timelineTrack"><div class="timeline-empty">Markers and posture events will appear here as the session runs.</div></div>
+            <div class="timeline-labels"><span>SESSION START</span><span id="timelineNow">NOW</span></div>
+          </article>
+        </section>
+
+        <section class="page" id="page-calibration">
+          <div class="page-heading">
+            <div><div class="eyebrow">SETUP <span class="eyebrow-separator">/</span> PERSONAL BASELINE</div><h1>Make it personal.</h1><p class="page-intro">A steady 10-second upright capture makes the differential meaningful for this wearer.</p></div>
+            <div class="heading-actions"><span class="baseline-status" id="calibrationStatus">BASELINE NOT SET</span></div>
+          </div>
+          <div class="calibration-layout">
+            <article class="panel calibration-card">
+              <div class="calibration-progress"><span class="step-number">01</span><span class="step-line"></span><span class="step-number muted-step">02</span><span class="step-line"></span><span class="step-number muted-step">03</span></div>
+              <div class="section-kicker">STEP 01 · FIT &amp; ALIGN</div>
+              <h2>Start with a comfortable fit.</h2>
+              <p class="calibration-intro">Place the sensors over the marked T4 and L3 positions. The wearer should be standing or sitting tall, relaxed, and looking ahead.</p>
+              <div class="fit-checklist">
+                <div><span class="check-circle">1</span><span><strong>Seat both sensor pods</strong><small>T4 on the upper back; L3 on the lower back.</small></span></div>
+                <div><span class="check-circle">2</span><span><strong>Check the strap</strong><small>Firm enough not to shift, comfortable against the skin.</small></span></div>
+                <div><span class="check-circle">3</span><span><strong>Set the upright posture</strong><small>Relax shoulders. Keep both feet supported.</small></span></div>
+              </div>
+              <div class="calibration-actions"><button class="button button-quiet" id="backToLive">Back to live monitor</button><button class="button button-dark" id="beginCalibration" disabled>Start 10-second capture <span>→</span></button></div>
+            </article>
+            <aside class="panel calibration-side">
+              <div class="calibration-ring" id="calibrationRing"><span id="calibrationCountdown">10</span><small>SECONDS</small></div>
+              <div class="calibration-state" id="calibrationState">Ready to capture</div>
+              <p id="calibrationHint">Connect the demo stream first, then hold a comfortable upright position.</p>
+              <div class="calibration-side-rule"></div>
+              <div class="capture-result"><span>CAPTURED Δθ₀</span><strong id="captureBaseline">—</strong></div>
+              <div class="capture-result"><span>PROTOCOL</span><strong>10s mean</strong></div>
+              <button class="text-button retry-button" id="retryCalibration" disabled>↺ &nbsp; Try calibration again</button>
+            </aside>
+          </div>
+          <div class="calibration-note"><span>i</span><p><strong>Protocol reminder.</strong> The blueprint uses a 10-second average of Δθ as the personal upright baseline. The starting alert rule is excess &gt; 15° for 15 continuous seconds. Treat these values as protocol defaults and validate them with your own trials.</p></div>
+          <article class="panel validation-panel">
+            <div><div class="section-kicker">AFTER CALIBRATION</div><h2>Run a quick movement check</h2><p>Confirm the alerts make sense before a recorded trial.</p></div>
+            <div class="validation-steps"><span><b>01</b> Slouch for ~20 sec <i>→</i></span><span><b>02</b> Hip hinge without a slouch <i>→</i></span><span><b>03</b> Confirm no false alert</span></div>
+            <button class="button button-outline" id="testSignalButton" disabled>Go to movement check</button>
+          </article>
+        </section>
+
+        <section class="page" id="page-sessions">
+          <div class="page-heading">
+            <div><div class="eyebrow">ANALYSIS <span class="eyebrow-separator">/</span> LOCAL SESSIONS</div><h1>Evidence, not guesses.</h1><p class="page-intro">Review this visit’s demo sessions and export labelled samples to keep a lasting copy.</p></div>
+            <div class="heading-actions"><button class="button button-quiet" id="exportAllButton" disabled>↓ Export CSV</button></div>
+          </div>
+          <div class="results-notice"><span>i</span><p><strong>This is a local preview.</strong> Sessions remain in memory for this page visit; export a CSV to keep a copy. Demo samples are synthetic and are not research results.</p></div>
+          <div class="results-summary">
+            <article class="metric-card"><div class="metric-label">RECORDED SESSIONS</div><div class="metric-value"><span id="sessionCount">0</span></div><div class="metric-note">This visit · in memory</div></article>
+            <article class="metric-card"><div class="metric-label">SAMPLES CAPTURED</div><div class="metric-value"><span id="sampleCount">0</span></div><div class="metric-note">Only while recording</div></article>
+            <article class="metric-card"><div class="metric-label">ALERT EVENTS</div><div class="metric-value"><span id="alertCount">0</span></div><div class="metric-note">From recorded demo data</div></article>
+            <article class="metric-card"><div class="metric-label">CURRENT BASELINE</div><div class="metric-value"><span id="resultsBaseline">—</span><small>°</small></div><div class="metric-note">Δθ₀ for this subject</div></article>
+          </div>
+          <article class="panel sessions-panel">
+            <div class="panel-heading"><div><div class="section-kicker">SESSION ARCHIVE</div><h2>Recorded sessions</h2></div><span class="archive-count" id="archiveCount">0 SESSIONS</span></div>
+            <div class="table-wrap"><table><thead><tr><th>SESSION</th><th>SUBJECT</th><th>DATE &amp; TIME</th><th>DURATION</th><th>SAMPLES</th><th>LABELS</th><th>ALERTS</th><th></th></tr></thead><tbody id="sessionRows"><tr class="empty-row"><td colspan="8"><span>◷</span><strong>No sessions yet</strong><small>Start the demo, then record a session from Live monitor.</small></td></tr></tbody></table></div>
+          </article>
+          <div class="analysis-cards">
+            <article class="panel analysis-card"><div class="section-kicker">ANALYSIS NOTE</div><h2>Compare like with like.</h2><p>Use the activity labels to separate upright, slouch, hinge, reach, and walk periods before comparing threshold methods.</p><span class="analysis-tag">LABELS → EVALUATION</span></article>
+            <article class="panel analysis-card"><div class="section-kicker">DATA INTEGRITY</div><h2>Keep source and context.</h2><p>Raw sensor packets, device identity, battery, and packet-loss diagnostics are not generated by this visual demo.</p><span class="analysis-tag muted-tag">HARDWARE DATA NOT CONNECTED</span></article>
+            <article class="panel analysis-card"><div class="section-kicker">NEXT STEP</div><h2>Connect your logger.</h2><p>Use a local Python relay and WebSocket to provide measured samples before making claims from the results.</p><button class="text-button" id="hardwareInfoLink">View connection notes <span>↗</span></button></article>
+          </div>
+        </section>
+        <footer class="app-footer"><span>SPINESENSE POSTURE LAB</span><span>LOCAL PREVIEW · NO DATA LEAVES THIS PAGE</span></footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog class="info-dialog" id="infoDialog">
+      <div class="dialog-top"><span class="brand-mark small-mark"><i></i><i></i><i></i></span><button class="icon-button dialog-close" aria-label="Close dialog">×</button></div>
+      <div class="section-kicker">SPINESENSE · CONNECTION NOTES</div>
+      <h2>Bring your logger into the loop.</h2>
+      <p>This page currently runs a labelled simulator only. It does not open a device connection or claim to use measured IMU data.</p>
+      <div class="connection-detail"><span>Expected stream</span><code>WS /ws/live · 25 Hz</code></div>
+      <div class="connection-detail"><span>Useful fields</span><code>pitchT, pitchL, dtheta, alert</code></div>
+      <div class="connection-detail"><span>Recommended metadata</span><code>subject, label, battery, packet loss</code></div>
+      <p class="dialog-footnote">The blueprint proposes a local Python service for BLE or UDP input, CSV logging, and WebSocket forwarding. Connect measured data through that service before using results for research.</p>
+      <button class="button button-dark dialog-done">Got it</button>
+    </dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
